@@ -1,0 +1,73 @@
+' Function ResolverEcuacion(Ecuacion As String) As Double
+' Define la función que recibe la ecuación como texto (por ejemplo "2x+9=6x-8") y devuelve un número (el valor de x).
+Function ResolverEcuacion(Ecuacion As String) As Double
+    Dim expr As String
+    Dim lados() As String
+    Dim izq As String, der As String
+    Dim a As Double, b As Double, c As Double, d As Double
+    
+    ' Quitar espacios
+    ' Elimina espacios para que la ecuación quede limpia ("2x+9=6x-8").
+    expr = Replace(Ecuacion, " ", "")
+    
+    ' Separar lados
+    ' Divide la ecuación en lado izquierdo y lado derecho según el signo =.
+    lados = Split(expr, "=")
+    izq = lados(0) ' Guarda cada lado como cadena separada.
+    der = lados(1)
+    
+    ' Extraer coeficientes y constantes
+    ' Llama a la función CoefX para obtener el coeficiente de x de cada lado.
+    ' Llama a la función Constante para obtener la constante de cada lado.
+    a = CoefX(izq)
+    b = Constante(izq)
+    c = CoefX(der)
+    d = Constante(der)
+    
+    ' Resolver ax+b = cx+d -> x = (d-b)/(a-c)
+    ' Resuelve la ecuación lineal: ax + b = cx + d ? x = (d-b)/(a-c).
+    ResolverEcuacion = (d - b) / (a - c)
+End Function
+' COEFICIENTE
+Private Function CoefX(expr As String) As Double
+    Dim pattern As Object
+    Dim matches As Object
+    Dim i As Integer, sum As Double
+    ' Crea un objeto de expresiones regulares, para buscar patrones en el texto.
+    Set pattern = CreateObject("VBScript.RegExp")
+    pattern.Global = True
+    ' Busca coeficientes de x: puede ser 2x, -3x, x o +x
+    pattern.pattern = "([+-]?\d*)x"
+    ' Encuentra todos los términos que cumplen el patrón en la cadena.
+    Set matches = pattern.Execute(expr)
+    sum = 0
+    ' Recorre todos los términos encontrados y convierte el texto en número
+    For i = 0 To matches.Count - 1
+        If matches(i).SubMatches(0) = "" Or matches(i).SubMatches(0) = "+" Then
+            sum = sum + 1
+        ElseIf matches(i).SubMatches(0) = "-" Then
+            sum = sum - 1
+        Else
+            sum = sum + CDbl(matches(i).SubMatches(0))
+        End If
+    Next i
+    ' Devuelve la suma total de coeficientes de x en ese lado.
+    CoefX = sum
+End Function
+' CONSTANTE O TERMINO
+Private Function Constante(expr As String) As Double
+    Dim pattern As Object
+    Dim matches As Object
+    Dim i As Integer, sum As Double
+    Set pattern = CreateObject("VBScript.RegExp")
+    pattern.Global = True
+    ' Busca todos los números que no tengan una x al lado ? constantes.
+    pattern.pattern = "([+-]?\d+)(?!x)"
+    
+    Set matches = pattern.Execute(expr)
+    sum = 0
+    For i = 0 To matches.Count - 1
+        sum = sum + CDbl(matches(i).SubMatches(0))
+    Next i
+    Constante = sum
+End Function
